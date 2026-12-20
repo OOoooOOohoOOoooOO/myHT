@@ -178,7 +178,7 @@
               <span id="chartRiskRecBadge" class="badge-amber px-2 py-0.5 rounded-md text-[11px] font-semibold">추천: -10% 비중조절(절반)</span>
             </div>
             <div class="flex items-center gap-2.5">
-              <span class="text-[11px] text-[#767067] hidden sm:inline">간단 보기: BB · 거래량 · EMA 8/21/55 · SMA 200</span>
+              <span class="text-[11px] text-[#767067] hidden sm:inline">간단 보기: BB · 거래량 · 이동평균선</span>
               <a id="openInTVLink" href="https://kr.tradingview.com/chart/?symbol=NASDAQ:PLTR" target="_blank" rel="noopener noreferrer"
                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#3A3631] text-[#FAF7F0] hover:bg-[#4D7C64] transition">
                 <span>내 트뷰에서 열기</span>
@@ -253,7 +253,7 @@
 
   <script>
     let liveAllData = null;
-    let currentMarket = 'us'; // us | kr | crypto
+    let currentMarket = 'us';
 
     let sectorData = {
       '1d':  { strong: [], weak: [] },
@@ -455,6 +455,27 @@
     function loadTVChart(symbol) {
       const container = document.getElementById('tv_chart_container');
       container.innerHTML = '';
+
+      if (symbol.startsWith('KRX:')) {
+        const code = symbol.replace('KRX:', '');
+        container.innerHTML = `
+          <div class="w-full h-full min-h-[420px] flex flex-col items-center justify-center gap-3 p-6 text-center bg-[#FAF7F0]">
+            <div class="text-sm font-bold text-[#3A3631]">🇰🇷 국장(${code})은 트레이딩뷰 임베드 정책상 여기서 바로 표시되지 않아요.</div>
+            <div class="text-xs text-[#767067]">아래 버튼으로 바로 차트를 열어 확인해 보세요.</div>
+            <div class="flex flex-wrap gap-2 mt-1">
+              <a href="https://kr.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}" target="_blank" rel="noopener noreferrer"
+                class="px-4 py-2 rounded-xl text-xs font-bold bg-[#3A3631] text-[#FAF7F0] hover:bg-[#4D7C64] transition">
+                트뷰 프리미엄에서 열기 ↗
+              </a>
+              <a href="https://finance.naver.com/item/main.naver?code=${code}" target="_blank" rel="noopener noreferrer"
+                class="px-4 py-2 rounded-xl text-xs font-bold bg-[#E6F0EA] text-[#4D7C64] hover:bg-[#D5E6DC] transition">
+                네이버 증권에서 열기 ↗
+              </a>
+            </div>
+          </div>`;
+        return;
+      }
+
       new TradingView.widget({
         autosize: true, symbol: symbol, interval: "D", timezone: "Asia/Seoul",
         theme: "light", style: "1", locale: "kr", backgroundColor: "#FAF7F0",
@@ -466,7 +487,6 @@
           "Volume@tv-basicstudies",
           "MASimple@tv-basicstudies"
         ]
-
       });
     }
 
@@ -479,7 +499,17 @@
       ];
       const item = allPools.find(s => s.symbol === symbol);
       document.getElementById('chartSymbolTitle').textContent = symbol;
-      document.getElementById('openInTVLink').href = `https://kr.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`; updateChartBookmarkBtn();  const sigBadge = document.getElementById('chartSignalBadge'); const recBadge = document.getElementById('chartRiskRecBadge'); const isKr = symbol.startsWith('KRX:'); document.getElementById('entryPriceLabel').textContent = isKr ? '진입가 (원)' : '진입가 ($)';  if (item) { sigBadge.textContent = `${item.signal} · ${item.elapsed}`; sigBadge.className = `${item.badgeClass} px-2 py-0.5 rounded-md text-[11px] font-semibold`;
+      document.getElementById('openInTVLink').href = `https://kr.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`;
+      updateChartBookmarkBtn();
+
+      const sigBadge = document.getElementById('chartSignalBadge');
+      const recBadge = document.getElementById('chartRiskRecBadge');
+      const isKr = symbol.startsWith('KRX:');
+      document.getElementById('entryPriceLabel').textContent = isKr ? '진입가 (원)' : '진입가 ($)';
+
+      if (item) {
+        sigBadge.textContent = `${item.signal} · ${item.elapsed}`;
+        sigBadge.className = `${item.badgeClass} px-2 py-0.5 rounded-md text-[11px] font-semibold`;
         recBadge.textContent = item.recMode === 5 ? '추천: -5% 칼손절 (100%)' : '추천: -10% 비중조절 (50%)';
         recBadge.className = `${item.recMode === 5 ? 'badge-green' : 'badge-amber'} px-2 py-0.5 rounded-md text-[11px] font-semibold`;
         document.getElementById('entryPrice').value = item.price;
@@ -498,5 +528,202 @@
       let val = document.getElementById('tickerSearch').value.trim().toUpperCase();
       if (!val) return;
       if (!val.includes(':')) {
-        if (/^\d{6}$/.test(val)) val = `KRX:${val}`; else if (currentMarket === 'crypto') val = `BINANCE:${val.endsWith('USDT') ? val : val + 'USDT'}`;
-        else val = `NASDAQ:${val}`; } selectStock(val); }  function setView(mode) { const sp = document.getElementById('screenerPanel'); const cp = document.getElementById('chartPanel'); const bS = document.getElementById('btnSplit'); const bF = document.getElementById('btnFull'); if (mode === 'full') { sp.classList.add('hidden'); cp.className = 'lg:col-span-12 flex flex-col gap-4'; bF.className = 'px-3 py-1 rounded-lg text-xs font-medium bg-[#FAF7F0] text-[#3A3631] shadow-sm transition cursor-pointer'; bS.className = 'px-3 py-1 rounded-lg text-xs font-medium text-[#767067] hover:text-[#3A3631] transition cursor-pointer'; } else { sp.classList.remove('hidden'); cp.className = 'lg:col-span-7 xl:col-span-8 flex flex-col gap-4'; bS.className = 'px-3 py-1 rounded-lg text-xs font-medium bg-[#FAF7F0] text-[#3A3631] shadow-sm transition cursor-pointer'; bF.className = 'px-3 py-1 rounded-lg text-xs font-medium text-[#767067] hover:text-[#3A3631] transition cursor-pointer'; } setTimeout(() => loadTVChart(activeSymbol), 100); }  function setStopMode(mode) { currentStopMode = mode; const b5 = document.getElementById('mode5Btn'); const b10 = document.getElementById('mode10Btn'); if (mode === 5) { b5.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#4D7C64] text-[#FAF7F0] transition cursor-pointer'; b10.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-[#666057] hover:text-[#3A3631] transition cursor-pointer'; } else { b10.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#B27D35] text-[#FAF7F0] transition cursor-pointer'; b5.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-[#666057] hover:text-[#3A3631] transition cursor-pointer'; } calcPosition(); }  function calcPosition() { const base = parseFloat(document.getElementById('baseCapital').value) \vert{}\vert{} 0; const entry = parseFloat(document.getElementById('entryPrice').value) \vert{}\vert{} 0; const isKr = activeSymbol.startsWith('KRX:'); const unit = isKr ? '원' : '$'; const maxLoss = base * 0.05; const alloc = currentStopMode === 5 ? base : base * 0.5; const stopPrice = entry * (1 - currentStopMode / 100); const shares = entry > 0 ? Math.floor(alloc / entry) : 0; const actualLoss = shares * (entry - stopPrice);  const fmt = (n) => isKr ? Math.round(n).toLocaleString('ko-KR') + unit : unit + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); document.getElementById('maxLossDisplay').textContent = '-' + fmt(maxLoss); document.getElementById('stopPriceDisplay').textContent = `${fmt(stopPrice)} (-${currentStopMode}\%)`; document.getElementById('actualAlloc').innerHTML = `${fmt(alloc)} <span class="text-xs font-medium text-[#4D7C64]">(${currentStopMode === 5 ? '100\%' : '50\%'})</span>`; document.getElementById('shareCount').textContent = `${shares.toLocale
+        if (/^\d{6}$/.test(val)) val = `KRX:${val}`;
+        else if (currentMarket === 'crypto') val = `BINANCE:${val.endsWith('USDT') ? val : val + 'USDT'}`;
+        else val = `NASDAQ:${val}`;
+      }
+      selectStock(val);
+    }
+
+    function setView(mode) {
+      const sp = document.getElementById('screenerPanel');
+      const cp = document.getElementById('chartPanel');
+      const bS = document.getElementById('btnSplit');
+      const bF = document.getElementById('btnFull');
+      if (mode === 'full') {
+        sp.classList.add('hidden');
+        cp.className = 'lg:col-span-12 flex flex-col gap-4';
+        bF.className = 'px-3 py-1 rounded-lg text-xs font-medium bg-[#FAF7F0] text-[#3A3631] shadow-sm transition cursor-pointer';
+        bS.className = 'px-3 py-1 rounded-lg text-xs font-medium text-[#767067] hover:text-[#3A3631] transition cursor-pointer';
+      } else {
+        sp.classList.remove('hidden');
+        cp.className = 'lg:col-span-7 xl:col-span-8 flex flex-col gap-4';
+        bS.className = 'px-3 py-1 rounded-lg text-xs font-medium bg-[#FAF7F0] text-[#3A3631] shadow-sm transition cursor-pointer';
+        bF.className = 'px-3 py-1 rounded-lg text-xs font-medium text-[#767067] hover:text-[#3A3631] transition cursor-pointer';
+      }
+      setTimeout(() => loadTVChart(activeSymbol), 100);
+    }
+
+    function setStopMode(mode) {
+      currentStopMode = mode;
+      const b5 = document.getElementById('mode5Btn');
+      const b10 = document.getElementById('mode10Btn');
+      if (mode === 5) {
+        b5.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#4D7C64] text-[#FAF7F0] transition cursor-pointer';
+        b10.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-[#666057] hover:text-[#3A3631] transition cursor-pointer';
+      } else {
+        b10.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#B27D35] text-[#FAF7F0] transition cursor-pointer';
+        b5.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-[#666057] hover:text-[#3A3631] transition cursor-pointer';
+      }
+      calcPosition();
+    }
+
+    function calcPosition() {
+      const base = parseFloat(document.getElementById('baseCapital').value) || 0;
+      const entry = parseFloat(document.getElementById('entryPrice').value) || 0;
+      const isKr = activeSymbol.startsWith('KRX:');
+      const unit = isKr ? '원' : '$';
+      const maxLoss = base * 0.05;
+      const alloc = currentStopMode === 5 ? base : base * 0.5;
+      const stopPrice = entry * (1 - currentStopMode / 100);
+      const shares = entry > 0 ? Math.floor(alloc / entry) : 0;
+      const actualLoss = shares * (entry - stopPrice);
+
+      const fmt = (n) => isKr ? Math.round(n).toLocaleString('ko-KR') + unit : unit + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('maxLossDisplay').textContent = '-' + fmt(maxLoss);
+      document.getElementById('stopPriceDisplay').textContent = `${fmt(stopPrice)} (-${currentStopMode}%)`;
+      document.getElementById('actualAlloc').innerHTML = `${fmt(alloc)} <span class="text-xs font-medium text-[#4D7C64]">(${currentStopMode === 5 ? '100%' : '50%'})</span>`;
+      document.getElementById('shareCount').textContent = `${shares.toLocaleString()}주`;
+      document.getElementById('actualLoss').textContent = '-' + fmt(actualLoss);
+    }
+
+    function renderRegimeCards(data) {
+      if (!data || !data.market) return;
+      const m = data.market;
+      const cards = document.querySelectorAll('#regimeSection > div');
+      if (cards.length < 6) return;
+
+      if (m.spy) {
+        cards[0].innerHTML = `
+          <div class="flex items-center justify-between text-xs text-[#767067] mb-1">
+            <span>SPY (S&amp;P 500)</span>
+            <span class="${m.spy.badgeClass} px-1.5 py-0.5 rounded text-[10px] font-semibold">${m.spy.badge}</span>
+          </div>
+          <div class="text-lg font-bold text-[#3A3631]">$${m.spy.price.toFixed(2)}</div>
+          <div class="text-xs font-medium ${m.spy.chgPct >= 0 ? 'text-[#4D7C64]' : 'text-[#C05A4E]'} mt-0.5">${m.spy.chgStr} · <span class="text-[#767067] font-normal">${m.spy.maStatus}</span></div>`;
+      }
+      if (m.qqq) {
+        cards[1].innerHTML = `
+          <div class="flex items-center justify-between text-xs text-[#767067] mb-1">
+            <span>QQQ (나스닥100)</span>
+            <span class="${m.qqq.badgeClass} px-1.5 py-0.5 rounded text-[10px] font-semibold">${m.qqq.badge}</span>
+          </div>
+          <div class="text-lg font-bold text-[#3A3631]">$${m.qqq.price.toFixed(2)}</div>
+          <div class="text-xs font-medium ${m.qqq.chgPct >= 0 ? 'text-[#4D7C64]' : 'text-[#C05A4E]'} mt-0.5">${m.qqq.chgStr} · <span class="text-[#767067] font-normal">${m.qqq.maStatus}</span></div>`;
+      }
+      if (m.fearGreed) {
+        const fg = m.fearGreed.score;
+        const diff = fg - m.fearGreed.prev;
+        const fgLabel = fg >= 75 ? '극단 탐욕' : fg >= 55 ? '탐욕' : fg >= 45 ? '중립' : fg >= 25 ? '공포' : '극단 공포';
+        const fgCls = fg >= 55 ? 'badge-green' : fg >= 45 ? 'badge-amber' : 'badge-red';
+        cards[2].innerHTML = `
+          <div class="flex items-center justify-between text-xs text-[#767067] mb-1">
+            <span>공포·탐욕 지수</span>
+            <span class="${fgCls} px-1.5 py-0.5 rounded text-[10px] font-semibold">${fgLabel}</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-lg font-bold text-[#3A3631]">${fg}</span>
+            <span class="text-[11px] font-medium ${diff >= 0 ? 'text-[#4D7C64]' : 'text-[#C05A4E]'}">${diff >= 0 ? '+' : ''}${diff} (어제 ${m.fearGreed.prev})</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-gradient-to-r from-[#C05A4E] via-[#D8B66F] to-[#4D7C64] mt-2 relative">
+            <div class="w-2.5 h-2.5 rounded-full bg-[#3A3631] border-2 border-[#FAF7F0] absolute top-1/2 -translate-y-1/2" style="left: ${fg}%;"></div>
+          </div>`;
+      }
+      if (m.vix) {
+        cards[3].innerHTML = `
+          <div class="flex items-center justify-between text-xs text-[#767067] mb-1">
+            <span>VIX 변동성</span>
+            <span class="${m.vix.badgeClass} px-1.5 py-0.5 rounded text-[10px] font-semibold">${m.vix.badge}</span>
+          </div>
+          <div class="text-lg font-bold text-[#3A3631]">${m.vix.price.toFixed(2)}</div>
+          <div class="w-full h-1.5 rounded-full bg-[#E8E1D3] mt-2 overflow-hidden">
+            <div class="h-full rounded-full bg-[#4D7C64]" style="width:${m.vix.pctBar}%"></div>
+          </div>`;
+      }
+      if (typeof m.breadthPct === 'number') {
+        const b = m.breadthPct;
+        const bCls = b >= 60 ? 'badge-green' : b >= 40 ? 'badge-amber' : 'badge-red';
+        const bLbl = b >= 60 ? '건강' : b >= 40 ? '보통' : '약함';
+        cards[4].innerHTML = `
+          <div class="flex items-center justify-between text-xs text-[#767067] mb-1">
+            <span>시장 폭 (섹터)</span>
+            <span class="${bCls} px-1.5 py-0.5 rounded text-[10px] font-semibold">${bLbl}</span>
+          </div>
+          <div class="text-lg font-bold text-[#3A3631]">${b}%</div>
+          <div class="text-xs text-[#767067] mt-0.5">50일선 위 섹터 비중</div>`;
+      }
+      const spyUp = m.spy ? m.spy.above50 : true;
+      const vixLow = m.vix ? m.vix.price < 20 : true;
+      const fgOk = m.fearGreed ? m.fearGreed.score >= 45 : true;
+      const scoreSum = (spyUp ? 1 : 0) + (vixLow ? 1 : 0) + (fgOk ? 1 : 0);
+      const rLabel = scoreSum === 3 ? '적극 진입' : scoreSum === 2 ? '선별 진입' : '방어 · 관망';
+      const rSub = scoreSum === 3 ? 'Risk-On (우호적)' : scoreSum === 2 ? '중립 (손절 엄수)' : 'Risk-Off (비중 축소)';
+      const rCls = scoreSum === 3 ? 'badge-green' : scoreSum === 2 ? 'badge-amber' : 'badge-red';
+      cards[5].innerHTML = `
+        <div class="flex items-center justify-between text-xs text-[#767067] mb-1">
+          <span>종합 판단</span>
+          <span class="${rCls} px-1.5 py-0.5 rounded text-[10px] font-semibold">${rLabel}</span>
+        </div>
+        <div class="text-sm font-bold text-[#3A3631] mt-1">${rSub}</div>
+        <div class="text-[11px] text-[#767067] mt-0.5">업데이트: ${data.updatedAt || '-'}</div>`;
+    }
+
+    function switchMarket(mkt) {
+      currentMarket = mkt;
+      const btns = {
+        us: document.getElementById('tabMarketUs'),
+        kr: document.getElementById('tabMarketKr'),
+        crypto: document.getElementById('tabMarketCrypto')
+      };
+      Object.entries(btns).forEach(([k, el]) => {
+        if (!el) return;
+        el.className = k === mkt
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-[#FAF7F0] text-[#3A3631] shadow-sm transition cursor-pointer'
+          : 'px-3 py-1 rounded-lg text-xs font-bold text-[#767067] hover:text-[#3A3631] transition cursor-pointer';
+      });
+
+      const showUsSectors = mkt === 'us';
+      document.getElementById('sectorFlowBar').classList.toggle('hidden', !showUsSectors);
+      document.getElementById('spdrSectorSection').classList.toggle('hidden', !showUsSectors);
+
+      if (!liveAllData) return;
+
+      stocks = mkt === 'us'
+        ? (liveAllData.stocks || [])
+        : mkt === 'kr'
+          ? (liveAllData.kr?.stocks || [])
+          : (liveAllData.crypto?.stocks || []);
+
+      currentFilter = 'ALL';
+      setFilter('ALL');
+      setListTab('SCREENER');
+      if (stocks.length > 0) selectStock(stocks[0].symbol);
+    }
+
+    async function loadLiveStocks() {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('data.json not found');
+        const data = await res.json();
+        liveAllData = data;
+
+        document.getElementById('dataUpdatedAt').textContent = `Multi-Market · 업데이트: ${data.updatedAt || '-'}`;
+        if (data.sectorSummary) sectorData = data.sectorSummary;
+        if (data.sectors) spdrSectors = data.sectors;
+
+        renderRegimeCards(data);
+        setSectorPeriod('20d');
+        switchMarket('us');
+      } catch (e) {
+        console.warn('data.json 로드 대기:', e);
+        document.getElementById('dataUpdatedAt').textContent = 'data.json 대기 중 (Actions 실행 필요)';
+        renderScreener();
+        loadTVChart(activeSymbol);
+      }
+    }
+
+    saveBookmarks();
+    loadLiveStocks();
+  </script>
+</body>
+</html>
