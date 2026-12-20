@@ -1,0 +1,33 @@
+{
+  "updatedAt": "2026-12-20 12:22",
+  "stocks": [
+    {
+      "symbol": "NASDAQ:PLTR",
+      "ticker": "PLTR",
+      "name": "Palantir Technologies",
+      "price": 204.26,
+      "chg": "+4.86%",
+      "signal": "돌파 진입",
+      "signalType": "BREAKOUT",
+      "badgeClass": "badge-green",
+      "elapsed": "최근 마감 기준",
+      "atrPct": 4.18,
+      "recMode": 10,
+      "recReason": "변동성(ATR 4.18%)이 커서 -5%는 휩소 위험 → 비중 50%(-10% 손절) 추천"
+    },
+    {
+      "symbol": "NASDAQ:AVGO",
+      "ticker": "AVGO",
+      "name": "Broadcom Inc.",
+      "price": 391.05,
+      "chg": "+0.51%",
+      "signal": "돌파 진입",
+      "signalType": "BREAKOUT",
+      "badgeClass": "badge-green",
+      "elapsed": "최근 마감 기준",
+      "atrPct": 4.69,
+      "recMode": 10,
+      "recReason": "변동성(ATR 4.69%)이 커서 -5%는 휩소 위험 → 비중 50%(-10% 손절) 추천"
+    }
+  ]
+}
