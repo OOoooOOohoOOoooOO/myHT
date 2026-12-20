@@ -224,6 +224,7 @@
             <button onclick="setFilter('BREAKOUT')" data-f="BREAKOUT" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">돌파 진입</button>
             <button onclick="setFilter('SQUEEZE')" data-f="SQUEEZE" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">BB 스퀴즈</button>
             <button onclick="setFilter('VCP')" data-f="VCP" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">VCP 형성</button>
+            <button onclick="setFilter('TREND')" data-f="TREND" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">수급 유입</button>
           </div>
         </div>
 
@@ -543,6 +544,11 @@
             ${s.atrPct !== null ? `
             <div class="mt-2 pl-6 flex items-center justify-between text-[11px]">
               <span class="text-[#767067]">ATR ${s.atrPct}%</span>
+              ${Array.isArray(s.tags) && s.tags.length > 0 ? `
+<div class="mt-1.5 pl-6 flex flex-wrap gap-1">
+  ${s.tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-[#EDE8DC] text-[#5B554D] text-[10px] font-medium">${t}</span>`).join('')}
+</div>` : ''}
+
               <span class="font-semibold ${recColor}">추천: ${recLabel}</span>
             </div>` : ''}
           </div>
