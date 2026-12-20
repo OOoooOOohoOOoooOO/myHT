@@ -220,12 +220,13 @@
 
           <!-- 시그널 필터 (오늘의 포착 탭일 때 표시) -->
           <div class="flex flex-wrap gap-1.5" id="filterBar">
+            <button onclick="setFilter('TOPPICK')" data-f="TOPPICK" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#E6F0EA] text-[#4D7C64] hover:bg-[#D5E6DC]">★ TOP 추천</button>
+            <button onclick="setFilter('TREND')" data-f="TREND" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">수급 유입</button>
             <button onclick="setFilter('ALL')" data-f="ALL" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#3A3631] text-[#FAF7F0]">전체</button>
             <button onclick="setFilter('BREAKOUT')" data-f="BREAKOUT" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">돌파 진입</button>
             <button onclick="setFilter('SQUEEZE')" data-f="SQUEEZE" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">BB 스퀴즈</button>
             <button onclick="setFilter('VCP')" data-f="VCP" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">VCP 형성</button>
-            <button onclick="setFilter('TREND')" data-f="TREND" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">수급 유입</button>
-          </div>
+                    </div>
         </div>
 
         <div id="screenerList" class="divide-y divide-[#ECE7DC] overflow-y-auto max-h-[600px]"></div>
@@ -548,6 +549,18 @@
 <div class="mt-1.5 pl-6 flex flex-wrap gap-1">
   ${s.tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-[#EDE8DC] text-[#5B554D] text-[10px] font-medium">${t}</span>`).join('')}
 </div>` : ''}
+        ${Array.isArray(s.tags) && s.tags.length > 0 ? `
+        <div class="mt-1.5 pl-6 flex flex-wrap gap-1">
+          ${s.tags.map(t => {
+            const cls = t === '수급폭발' || t === '돌파'
+              ? 'bg-[#E6F0EA] text-[#4D7C64]'
+              : t === 'BB스퀴즈' || t === '수급유입'
+                ? 'bg-[#F5ECD9] text-[#A2742C]'
+                : 'bg-[#EDE8DC] text-[#5B554D]';
+            return `<span class="px-1.5 py-0.5 rounded ${cls} text-[10px] font-medium">${t}</span>`;
+          }).join('')}
+        </div>` : ''}
+
 
               <span class="font-semibold ${recColor}">추천: ${recLabel}</span>
             </div>` : ''}
@@ -711,6 +724,99 @@
           sectorData['20d'] = data.sectorSummary['20d'];
         }
         setSectorPeriod('20d');
+                  // 상단 6개 시장 국면 카드 자동 업데이트
+        if (data.market) {
+          const m = data.market;
+          const cards = document.querySelectorAll('section.grid > div');
+          if (cards.length >= 6) {
+            // 1. SPY
+            if (m.spy) {
+              const c = cards[0];
+              const badge = c.querySelector('span[class*="badge-"]');
+              if (badge) { badge.textContent = m.spy.badge; badge.className = `${m.spy.badgeClass} px-2 py-0.5 rounded-full text-[11px] font-semibold`; }
+              const nums = c.querySelectorAll('div');
+              c.innerHTML = `
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-[#767067]">SPY (S&amp;P 500)</span>
+                  <span class="${m.spy.badgeClass} px-2 py-0.5 rounded-full text-[11px] font-semibold">${m.spy.badge}</span>
+                </div>
+                <div class="text-xl font-bold text-[#3A3631]">$${m.spy.price.toFixed(2)}</div>
+                <div class="text-xs font-semibold ${m.spy.chgPct >= 0 ? 'text-[#4D7C64]' : 'text-[#C05A4E]'} mt-0.5">${m.spy.chgStr} · <span class="text-[#767067] font-normal">${m.spy.maStatus}</span></div>
+              `;
+            }
+            // 2. QQQ
+            if (m.qqq) {
+              const c = cards[1];
+              c.innerHTML = `
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-[#767067]">QQQ (나스닥100)</span>
+                  <span class="${m.qqq.badgeClass} px-2 py-0.5 rounded-full text-[11px] font-semibold">${m.qqq.badge}</span>
+                </div>
+                <div class="text-xl font-bold text-[#3A3631]">$${m.qqq.price.toFixed(2)}</div>
+                <div class="text-xs font-semibold ${m.qqq.chgPct >= 0 ? 'text-[#4D7C64]' : 'text-[#C05A4E]'} mt-0.5">${m.qqq.chgStr} · <span class="text-[#767067] font-normal">${m.qqq.maStatus}</span></div>
+              `;
+            }
+            // 3. 공포·탐욕 지수
+            if (m.fearGreed) {
+              const fg = m.fearGreed.score;
+              const diff = fg - m.fearGreed.prev;
+              const fgLabel = fg >= 75 ? '극단 탐욕' : fg >= 55 ? '탐욕' : fg >= 45 ? '중립' : fg >= 25 ? '공포' : '극단 공포';
+              const fgCls = fg >= 55 ? 'badge-green' : fg >= 45 ? 'badge-amber' : 'badge-red';
+              cards[2].innerHTML = `
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-[#767067]">공포 · 탐욕</span>
+                  <span class="${fgCls} px-2 py-0.5 rounded-full text-[11px] font-semibold">${fgLabel}</span>
+                </div>
+                <div class="text-xl font-bold text-[#3A3631]">${fg} <span class="text-xs font-normal text-[#767067]">/ 100</span></div>
+                <div class="text-xs text-[#767067] mt-0.5">전일 대비 ${diff >= 0 ? '+' : ''}${diff}pt</div>
+              `;
+            }
+            // 4. VIX
+            if (m.vix) {
+              cards[3].innerHTML = `
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-[#767067]">VIX 변동성</span>
+                  <span class="${m.vix.badgeClass} px-2 py-0.5 rounded-full text-[11px] font-semibold">${m.vix.badge}</span>
+                </div>
+                <div class="text-xl font-bold text-[#3A3631]">${m.vix.price.toFixed(2)}</div>
+                <div class="w-full h-1.5 bg-[#E5DFD3] rounded-full mt-1.5 overflow-hidden">
+                  <div class="h-full bg-[#4D7C64] rounded-full" style="width:${m.vix.pctBar}%"></div>
+                </div>
+              `;
+            }
+            // 5. 시장 폭 (SPDR 11개 섹터 중 50일선 위 비율)
+            if (typeof m.breadthPct === 'number') {
+              const b = m.breadthPct;
+              const bCls = b >= 60 ? 'badge-green' : b >= 40 ? 'badge-amber' : 'badge-red';
+              const bLbl = b >= 60 ? '건강' : b >= 40 ? '보통' : '약함';
+              cards[4].innerHTML = `
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-[#767067]">시장 폭 (섹터)</span>
+                  <span class="${bCls} px-2 py-0.5 rounded-full text-[11px] font-semibold">${bLbl}</span>
+                </div>
+                <div class="text-xl font-bold text-[#3A3631]">${b}%</div>
+                <div class="text-xs text-[#767067] mt-0.5">50일선 위 섹터 비중</div>
+              `;
+            }
+            // 6. Risk-On / Off 종합 판단
+            const spyUp = m.spy ? m.spy.above50 : true;
+            const vixLow = m.vix ? m.vix.price < 20 : true;
+            const fgOk = m.fearGreed ? m.fearGreed.score >= 45 : true;
+            const scoreSum = (spyUp ? 1 : 0) + (vixLow ? 1 : 0) + (fgOk ? 1 : 0);
+            const rLabel = scoreSum === 3 ? '적극 진입' : scoreSum === 2 ? '선별 진입' : '방어 · 관망';
+            const rSub = scoreSum === 3 ? 'Risk-On (우호적)' : scoreSum === 2 ? '중립 (손절 엄수)' : 'Risk-Off (비중 축소)';
+            const rCls = scoreSum === 3 ? 'badge-green' : scoreSum === 2 ? 'badge-amber' : 'badge-red';
+            cards[5].innerHTML = `
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-[#767067]">종합 판단</span>
+                <span class="${rCls} px-2 py-0.5 rounded-full text-[11px] font-semibold">${rLabel}</span>
+              </div>
+              <div class="text-base font-bold text-[#3A3631] mt-1">${rSub}</div>
+              <div class="text-[11px] text-[#767067] mt-0.5">업데이트: ${data.updatedAt || '-'}</div>
+            `;
+          }
+        }
+
 
           stocks.length = 0;
           stocks.push(...data.stocks);
