@@ -192,6 +192,12 @@
         <button id="secBtn20d" onclick="setSectorPeriod('20d')" class="px-2.5 py-1 rounded-md font-semibold bg-[#FAF7F0] text-[#3A3631] shadow-sm transition">최근 20일</button>
       </div>
     </section>
+    
+    <!-- SPDR 11개 섹터 ETF 바 -->
+    <section class="card px-4 py-3 flex flex-wrap items-center gap-2">
+      <span class="text-xs font-bold text-[#3A3631] mr-1">SPDR 섹터 ETF</span>
+      <div id="spdrSectorGrid" class="flex flex-wrap gap-1.5 flex-1"></div>
+    </section>
 
     <!-- 하단 메인 워크스페이스 (좌: 스크리너/북마크 / 우: 차트 + 고정 리스크 비중 조절기) -->
     <div id="workspaceGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
@@ -403,6 +409,21 @@
         : 'w-7 h-7 rounded-lg border border-[#DFD8C9] bg-[#FAF7F0] flex items-center justify-center text-base leading-none text-[#9B9488] hover:text-[#B27D35] hover:bg-[#F2EDE2] transition';
     }
 
+    // SPDR 11개 섹터 ETF (샘플 수익률 — 추후 data.json 연동 가능)
+    const spdrSectors = [
+      { ticker: 'XLK',  name: '기술',     exch: 'AMEX', chg1d: '+1.85%', chg20d: '+8.40%' },
+      { ticker: 'XLC',  name: '커뮤니케이션', exch: 'AMEX', chg1d: '+1.20%', chg20d: '+6.10%' },
+      { ticker: 'XLY',  name: '임의소비재', exch: 'AMEX', chg1d: '+0.95%', chg20d: '+4.25%' },
+      { ticker: 'XLI',  name: '산업재',   exch: 'AMEX', chg1d: '+0.62%', chg20d: '+3.15%' },
+      { ticker: 'XLF',  name: '금융',     exch: 'AMEX', chg1d: '+0.40%', chg20d: '-1.50%' },
+      { ticker: 'XLV',  name: '헬스케어', exch: 'AMEX', chg1d: '+0.18%', chg20d: '+1.20%' },
+      { ticker: 'XLP',  name: '필수소비재', exch: 'AMEX', chg1d: '-0.12%', chg20d: '+0.45%' },
+      { ticker: 'XLRE', name: '부동산',   exch: 'AMEX', chg1d: '-0.35%', chg20d: '-0.80%' },
+      { ticker: 'XLU',  name: '유틸리티', exch: 'AMEX', chg1d: '-0.90%', chg20d: '+2.10%' },
+      { ticker: 'XLB',  name: '소재',     exch: 'AMEX', chg1d: '-0.60%', chg20d: '-2.80%' },
+      { ticker: 'XLE',  name: '에너지',   exch: 'AMEX', chg1d: '-1.40%', chg20d: '-4.20%' }
+    ];
+
     function setSectorPeriod(period) {
       const d = sectorData[period];
       const b1 = document.getElementById('secBtn1d');
@@ -419,7 +440,27 @@
         .map(s => `<span class="badge-green px-2 py-0.5 rounded-full text-[11px] font-semibold">${s}</span>`).join('');
       document.getElementById('weakSectors').innerHTML = d.weak
         .map(s => `<span class="badge-red px-2 py-0.5 rounded-full text-[11px] font-semibold">${s}</span>`).join('');
+
+      // SPDR 11개 섹터 ETF 칩 렌더링
+      const grid = document.getElementById('spdrSectorGrid');
+      if (grid) {
+        grid.innerHTML = spdrSectors.map(sec => {
+          const val = period === '1d' ? sec.chg1d : sec.chg20d;
+          const isUp = val.startsWith('+');
+          const colorCls = isUp ? 'text-[#4D7C64]' : 'text-[#C05A4E]';
+          const bgCls = isUp ? 'hover:bg-[#E6F0EA]' : 'hover:bg-[#F6E6E3]';
+          return `
+            <button onclick="selectStock('${sec.exch}:${sec.ticker}')"
+              class="px-2.5 py-1 rounded-lg border border-[#E5DFD3] bg-[#F3EFE6] ${bgCls} transition flex items-center gap-1.5 text-[11px] cursor-pointer">
+              <span class="font-bold text-[#3A3631]">${sec.ticker}</span>
+              <span class="text-[#767067]">${sec.name}</span>
+              <span class="font-semibold ${colorCls}">${val}</span>
+            </button>
+          `;
+        }).join('');
+      }
     }
+
 
     function setListTab(tab) {
       currentListTab = tab;
