@@ -671,5 +671,194 @@
     selectStock('NASDAQ:PLTR');
     loadLiveStocks();
   </script>
+  <!-- ====== 하단 자동 숨김 앱 독(Dock) ====== -->
+<style>
+  /* 하단 감지 영역 */
+  #dock-trigger {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 18px;
+    z-index: 9998;
+  }
+  /* 독 본체 */
+  #app-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translate(-50%, 140%);
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(250, 247, 240, 0.92);
+    backdrop-filter: blur(12px);
+    border: 1px solid #DFD8C9;
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(58, 54, 49, 0.14);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    z-index: 9999;
+    max-width: 92vw;
+    overflow-x: auto;
+  }
+  #dock-trigger:hover + #app-dock,
+  #app-dock:hover,
+  #app-dock.force-open {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+  .dock-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    padding: 8px 6px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: #3A3631;
+    font-size: 11px;
+    font-weight: 600;
+    transition: transform 0.18s ease, background 0.18s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .dock-item:hover {
+    background: #EDE8DC;
+    transform: translateY(-4px) scale(1.06);
+  }
+  .dock-icon {
+    font-size: 22px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .dock-del {
+    position: absolute;
+    top: -4px;
+    right: -2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: none;
+    background: #C05A4E;
+    color: #FAF7F0;
+    font-size: 10px;
+    line-height: 1;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .dock-item:hover .dock-del {
+    display: flex;
+  }
+  .dock-divider {
+    width: 1px;
+    height: 36px;
+    background: #DFD8C9;
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+  /* 추가 모달 */
+  #dock-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(58, 54, 49, 0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+  }
+  #dock-modal.open {
+    display: flex;
+  }
+</style>
+
+<div id="dock-trigger"></div>
+<nav id="app-dock" aria-label="앱 런처">
+  <div id="dock-apps" style="display:flex; align-items:center; gap:6px;"></div>
+  <div class="dock-divider"></div>
+  <button type="button" onclick="openDockModal()" class="dock-item" style="border:none; background:transparent;">
+    <span class="dock-icon">➕</span>
+    <span>추가</span>
+  </button>
+</nav>
+
+<!-- 앱 추가 팝업 -->
+<div id="dock-modal" onclick="if(event.target===this) closeDockModal()">
+  <div style="background:#FAF7F0; border:1px solid #DFD8C9; border-radius:18px; padding:20px; width:310px; box-shadow:0 16px 40px rgba(58,54,49,0.2);">
+    <h3 style="margin:0 0 12px; font-size:15px; font-weight:700; color:#3A3631;">하단 독에 앱 추가</h3>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div>
+        <label style="display:block; font-size:11px; color:#767067; margin-bottom:4px;">앱 이름</label>
+        <input id="dockInputName" type="text" placeholder="예: 유튜브, 캡컷, 인스타"
+          style="width:100%; padding:8px 10px; border-radius:10px; border:1px solid #DFD8C9; background:#F3EFE6; font-size:13px; color:#3A3631;" />
+      </div>
+      <div>
+        <label style="display:block; font-size:11px; color:#767067; margin-bottom:4px;">이동할 주소 (URL)</label>
+        <input id="dockInputUrl" type="text" placeholder="예: https://www.youtube.com"
+          style="width:100%; padding:8px 10px; border-radius:10px; border:1px solid #DFD8C9; background:#F3EFE6; font-size:13px; color:#3A3631;" />
+      </div>
+      <div>
+        <label style="display:block; font-size:11px; color:#767067; margin-bottom:4px;">아이콘 (이모지)</label>
+        <input id="dockInputIcon" type="text" value="🔗" maxlength="4"
+          style="width:100%; padding:8px 10px; border-radius:10px; border:1px solid #DFD8C9; background:#F3EFE6; font-size:15px; color:#3A3631;" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button type="button" onclick="closeDockModal()"
+          style="padding:7px 14px; border-radius:10px; border:1px solid #DFD8C9; background:#EDE8DC; color:#5B554D; font-size:12px; font-weight:600; cursor:pointer;">취소</button>
+        <button type="button" onclick="addDockApp()"
+          style="padding:7px 14px; border-radius:10px; border:none; background:#4D7C64; color:#FAF7F0; font-size:12px; font-weight:600; cursor:pointer;">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DOCK_KEY = 'myLounge_dockApps_v1';
+  const defaultDockApps = [
+    { name: '유튜브', url: 'https://www.youtube.com', icon: '▶️' },
+    { name: '인스타', url: 'https://www.instagram.com', icon: '📸' },
+    { name: '트뷰', url: 'https://kr.tradingview.com/chart/', icon: '📈' },
+    { name: 'X', url: 'https://x.com', icon: '𝕏' },
+    { name: '캡컷', url: 'https://www.capcut.com', icon: '🎬' }
+  ];
+
+  let dockApps = JSON.parse(localStorage.getItem(DOCK_KEY) || 'null') || defaultDockApps;
+
+  function saveDockApps() {
+    localStorage.setItem(DOCK_KEY, JSON.stringify(dockApps));
+  }
+
+  function renderDockApps() {
+    const wrap = document.getElementById('dock-apps');
+    wrap.innerHTML = dockApps.map((app, i) => `
+      <a class="dock-item" href="${app.url}" target="_blank" rel="noopener noreferrer">
+        <button type="button" class="dock-del" title="삭제" onclick="removeDockApp(event, ${i})">×</button>
+        <span class="dock-icon">${app.icon || '🔗'}</span>
+        <span>${app.name}</span>
+      </a>
+    `).join('');
+  }
+
+  function openDockModal() {
+    document.getElementById('dock-modal').classList.add('open');
+    document.getElementById('app-dock').classList.add('force-open');
+    document.getElementById('dockInputName').focus();
+  }
+
+  function closeDockModal() {
+    document.getElementById('dock-modal').classList.remove('open');
+    document.getElementById('app-dock').classList.remove('force-open');
+  }
+
+  function addDockApp() {
+    const name = document.getElementById('dockInputName').value.trim();
+    let url = document.getElementById('dockInputUrl').value.trim();
+    const icon = document.getElementById('dockInputIcon').value.trim() ||
+
 </body>
 </html>
