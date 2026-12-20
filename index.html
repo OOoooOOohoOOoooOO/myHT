@@ -695,6 +695,17 @@
           document.getElementById('dataUpdatedAt').textContent = `US Market · 업데이트: ${data.updatedAt}`;
         }
         if (Array.isArray(data.stocks) && data.stocks.length > 0) {
+                  // data.json에 섹터 ETF 데이터가 있으면 자동 반영
+        if (Array.isArray(data.sectors) && data.sectors.length > 0) {
+          spdrSectors.length = 0;
+          spdrSectors.push(...data.sectors);
+        }
+        if (data.sectorSummary) {
+          sectorData['1d'] = data.sectorSummary['1d'];
+          sectorData['20d'] = data.sectorSummary['20d'];
+        }
+        setSectorPeriod('20d');
+
           stocks.length = 0;
           stocks.push(...data.stocks);
           activeSymbol = stocks[0].symbol;
