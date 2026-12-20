@@ -220,9 +220,9 @@
 
           <!-- 시그널 필터 (오늘의 포착 탭일 때 표시) -->
           <div class="flex flex-wrap gap-1.5" id="filterBar">
+             <button onclick="setFilter('ALL')" data-f="ALL" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#3A3631] text-[#FAF7F0]">전체</button>
             <button onclick="setFilter('TOPPICK')" data-f="TOPPICK" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#E6F0EA] text-[#4D7C64] hover:bg-[#D5E6DC]">★ TOP 추천</button>
             <button onclick="setFilter('TREND')" data-f="TREND" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">수급 유입</button>
-            <button onclick="setFilter('ALL')" data-f="ALL" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#3A3631] text-[#FAF7F0]">전체</button>
             <button onclick="setFilter('BREAKOUT')" data-f="BREAKOUT" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">돌파 진입</button>
             <button onclick="setFilter('SQUEEZE')" data-f="SQUEEZE" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">BB 스퀴즈</button>
             <button onclick="setFilter('VCP')" data-f="VCP" class="f-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#EDE8DC] text-[#5B554D] hover:bg-[#E2DBCD]">VCP 형성</button>
@@ -547,10 +547,6 @@
               <span class="text-[#767067]">ATR ${s.atrPct}%</span>
               ${Array.isArray(s.tags) && s.tags.length > 0 ? `
 <div class="mt-1.5 pl-6 flex flex-wrap gap-1">
-  ${s.tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-[#EDE8DC] text-[#5B554D] text-[10px] font-medium">${t}</span>`).join('')}
-</div>` : ''}
-        ${Array.isArray(s.tags) && s.tags.length > 0 ? `
-        <div class="mt-1.5 pl-6 flex flex-wrap gap-1">
           ${s.tags.map(t => {
             const cls = t === '수급폭발' || t === '돌파'
               ? 'bg-[#E6F0EA] text-[#4D7C64]'
