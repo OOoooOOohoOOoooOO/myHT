@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
 
       - name: 라이브러리 설치
-        run: pip install yfinance pandas numpy
+        run: pip install yfinance pandas numpy lxml
 
       - name: 스캔 실행 (data.json 생성)
         run: python scan.py
