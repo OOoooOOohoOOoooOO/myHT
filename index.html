@@ -835,6 +835,7 @@
 
   function renderDockApps() {
     const wrap = document.getElementById('dock-apps');
+    if (!wrap) return;
     wrap.innerHTML = dockApps.map((app, i) => `
       <a class="dock-item" href="${app.url}" target="_blank" rel="noopener noreferrer">
         <button type="button" class="dock-del" title="삭제" onclick="removeDockApp(event, ${i})">×</button>
@@ -858,7 +859,29 @@
   function addDockApp() {
     const name = document.getElementById('dockInputName').value.trim();
     let url = document.getElementById('dockInputUrl').value.trim();
-    const icon = document.getElementById('dockInputIcon').value.trim() ||
+    const icon = document.getElementById('dockInputIcon').value.trim() || '🔗';
+    if (!name || !url) return;
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    dockApps.push({ name, url, icon });
+    saveDockApps();
+    renderDockApps();
+    document.getElementById('dockInputName').value = '';
+    document.getElementById('dockInputUrl').value = '';
+    document.getElementById('dockInputIcon').value = '🔗';
+    closeDockModal();
+  }
+
+  function removeDockApp(e, idx) {
+    e.preventDefault();
+    e.stopPropagation();
+    dockApps.splice(idx, 1);
+    saveDockApps();
+    renderDockApps();
+  }
+
+  renderDockApps();
+</script>
+
 
 </body>
 </html>
