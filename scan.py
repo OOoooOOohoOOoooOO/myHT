@@ -49,6 +49,76 @@ def calc_atr(df, period=14):
     tr = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1)
     return tr.rolling(period).mean()
 
+import urllib.request
+
+def fetch_cnn_fear_greed():
+    """CNN 공포·탐욕 지수 조회 (차단/실패 시 None 반환)"""
+    try:
+        url = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        fg = data["fear_and_greed"]
+        score = round(float(fg["score"]))
+        prev = round(float(fg["previous_close"]))
+        return score, prev
+    except Exception as e:
+        print(f"[Fear&Greed Skip] {e}")
+        return None, None
+
+def fetch_index_info(ticker):
+    df = yf.download(ticker, period="1y", interval="1d", progress=False, auto_adjust=True)
+    if df.empty or len(df) < 200:
+        return None
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+    close = df["Close"]
+    c_now = float(close.iloc[-1])
+    c_prev = float(close.iloc[-2])
+    ma50 = float(close.rolling(50).mean().iloc[-1])
+    ma200 = float(close.rolling(200).mean().iloc[-1])
+    chg_pct = (c_now - c_prev) / c_prev * 100
+    above_50 = c_now > ma50
+    above_200 = c_now > ma200
+    return {
+        "price": round(c_now, 2),
+        "chgPct": round(chg_pct, 2),
+        "chgStr": f"{chg_pct:+.2f}%",
+        "above50": above_50,
+        "above200": above_200,
+        "maStatus": "50·200일선 위" if (above_50 and above_200) else ("50일선 아래" if not above_50 and above_200 else "200일선 아래"),
+        "badge": "상승" if (above_50 and above_200) else ("조정" if above_200 else "약세"),
+        "badgeClass": "badge-green" if (above_50 and above_200) else ("badge-amber" if above_200 else "badge-red"),
+    }
+
+def fetch_vix():
+    df = yf.download("^VIX", period="1mo", interval="1d", progress=False, auto_adjust=True)
+    if df.empty or len(df) < 2:
+        return None
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+    close = df["Close"]
+    v_now = float(close.iloc[-1])
+    v_prev = float(close.iloc[-2])
+    diff = v_now - v_prev
+    pct = (diff / v_prev) * 100 if v_prev else 0
+    if v_now < 15:
+        badge, bcls = "안정", "badge-green"
+    elif v_now < 20:
+        badge, bcls = "보통·안정", "badge-amber"
+    elif v_now < 30:
+        badge, bcls = "주의", "badge-amber"
+    else:
+        badge, bcls = "공포", "badge-red"
+    return {
+        "price": round(v_now, 2),
+        "diffStr": f"{diff:+.2f} ({pct:+.1f}%)",
+        "pctBar": min(100, max(5, round((v_now / 40) * 100))),
+        "badge": badge,
+        "badgeClass": bcls,
+    }
+
+
 def fetch_sectors():
     sectors = []
     for ticker, name, exch in SPDR_SECTORS:
@@ -183,6 +253,7 @@ def main():
     results.sort(key=lambda x: order.get(x["signalType"], 9))
 
     payload = {
+        "market": market
         "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "stocks": results,
         "sectors": sectors,
