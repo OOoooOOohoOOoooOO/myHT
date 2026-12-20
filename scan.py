@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-# SPDR 11개 섹터 ETF + 섹터별 대표 주도주 매핑 (1~2등 섹터 자동 편입용)
+# SPDR 11개 섹터 ETF + 섹터별 대표 주도주 (1~2등 섹터 자동 편입)
 SPDR_SECTORS = [
     ("XLK",  "기술",         "AMEX", ["AAPL", "MSFT", "NVDA", "AVGO", "ORCL"]),
     ("XLC",  "커뮤니케이션", "AMEX", ["META", "GOOGL", "NFLX", "TMUS"]),
@@ -20,7 +20,7 @@ SPDR_SECTORS = [
     ("XLE",  "에너지",       "AMEX", ["XOM", "CVX", "COP", "SLB"]),
 ]
 
-# 기본 관심 + 트렌디 테마 풀 (사이버보안 / 우주·드론 / 원전·전력 / AI·광통신 / 크립토)
+# 트렌디 테마 풀 (AI·반도체 / 사이버보안 / 우주·드론 / 원전·전력 / 크립토 / 방산·바이오)
 TRENDY_POOL = [
     # AI & 빅테크
     ("NVDA", "NASDAQ", "NVIDIA Corp.", "AI·반도체"),
@@ -31,6 +31,7 @@ TRENDY_POOL = [
     ("META", "NASDAQ", "Meta Platforms", "빅테크"),
     ("ANET", "NYSE",   "Arista Networks", "AI·네트워크"),
     ("VRT",  "NYSE",   "Vertiv Holdings", "AI·데이터센터"),
+    ("SMCI", "NASDAQ", "Super Micro Computer", "AI·서버"),
     # 반도체 & 광통신
     ("QCOM", "NASDAQ", "Qualcomm Inc.", "반도체"),
     ("AMD",  "NASDAQ", "Advanced Micro Devices", "반도체"),
@@ -60,6 +61,11 @@ TRENDY_POOL = [
     ("MSTR", "NASDAQ", "MicroStrategy", "크립토"),
     ("COIN", "NASDAQ", "Coinbase Global", "크립토"),
     ("HOOD", "NASDAQ", "Robinhood Markets", "핀테크·크립토"),
+    # 방산·바이오
+    ("LMT",  "NYSE",   "Lockheed Martin", "방산"),
+    ("RTX",  "NYSE",   "RTX Corp.", "방산"),
+    ("LLY",  "NYSE",   "Eli Lilly", "바이오·비만"),
+    ("ISRG", "NASDAQ", "Intuitive Surgical", "의료로봇"),
 ]
 
 def calc_atr(df, period=14):
@@ -179,12 +185,12 @@ def fetch_sectors():
         },
     }
 
-    # 출력용에서는 leaders 제거해 JSON 깔끔하게 유지
     clean_sectors = [{k: v for k, v in s.items() if k != "leaders"} for s in by_20d]
     top2_tickers = []
     for s in by_20d[:2]:
         for t in s["leaders"]:
-            top2_tickers.append((t, "NYSE" if t in ["BRK-B","V","MA","GS","JPM","JNJ","UNH","LLY","HD","CAT","ETN","LMT","RTX","GE","KO","PG","WMT","XOM","CVX","COP","SLB","O","PLD","NEE","SO","FCX","NEM","SHW"] else "NASDAQ", t, f"1·2등섹터({s['name']})"))
+            exch_guess = "NYSE" if t in ["BRK-B","V","MA","GS","JPM","JNJ","UNH","LLY","HD","CAT","ETN","LMT","RTX","GE","KO","PG","WMT","XOM","CVX","COP","SLB","O","PLD","NEE","SO","FCX","NEM","SHW"] else "NASDAQ"
+            top2_tickers.append((t, exch_guess, t, f"1·2등섹터({s['name']})"))
 
     breadth_pct = round(above50_count / len(sectors) * 100) if sectors else 50
     return clean_sectors, summary, top2_tickers, breadth_pct
@@ -204,65 +210,70 @@ def analyze_stock(ticker, exchange, name, theme):
     prev_close = float(close.iloc[-2])
     chg_pct = (price - prev_close) / prev_close * 100
 
-    # 거래대금(달러) 계산
+    # 거래대금(달러)
     dollar_vol = close * vol
     avg_dvol20 = float(dollar_vol.rolling(20).mean().iloc[-1])
     today_dvol = float(dollar_vol.iloc[-1])
     dvol_ratio = today_dvol / avg_dvol20 if avg_dvol20 > 0 else 0
     is_hot_money = (today_dvol >= 20_000_000) and (dvol_ratio >= 1.5)
+    is_warm_money = (today_dvol >= 15_000_000) and (dvol_ratio >= 1.2)
 
-    # 이평선 정배열 / 200일선
+    # 추세 / 200일선
     ema21 = close.ewm(span=21, adjust=False).mean()
     ema55 = close.ewm(span=55, adjust=False).mean()
     ma200 = close.rolling(200).mean().iloc[-1] if len(df) >= 200 else close.rolling(120).mean().iloc[-1]
-    above_200 = bool(price > ma200)
+    above_200 = bool(price > float(ma200))
     trend_up = (price > float(ema55.iloc[-1])) and (float(ema21.iloc[-1]) > float(ema55.iloc[-1]))
 
-    # ATR & 변동성 비율(%)
+    # ATR(%)
     atr14 = calc_atr(df, 14)
     atr_ratio = (atr14 / close) * 100
     cur_atr_pct = round(float(atr_ratio.iloc[-1]), 2)
 
     vol_avg20 = vol.rolling(20).mean()
-    vol_spike = float(vol.iloc[-1]) > float(vol_avg20.iloc[-1]) * 1.4
 
-    # 3가지 핵심 조건 체크
+    # 핵심 조건 (최근 3거래일 내 발생 여부까지 풍성하게 체크)
     bb_mid = close.rolling(20).mean()
     bb_std = close.rolling(20).std()
     bb_width = ((bb_mid + 2 * bb_std) - (bb_mid - 2 * bb_std)) / bb_mid * 100
-    sqz_thresh = bb_width.rolling(120).quantile(0.20)
-    in_squeeze = bool(bb_width.iloc[-1] <= sqz_thresh.iloc[-1])
+    sqz_thresh = bb_width.rolling(120).quantile(0.25)
+    in_squeeze = bool((bb_width <= sqz_thresh).iloc[-3:].any())
 
-    in_vcp = bool(
-        trend_up
-        and float(atr_ratio.iloc[-1]) < float(atr_ratio.rolling(20).mean().iloc[-1]) * 0.85
-        and float(vol.iloc[-1]) < float(vol_avg20.iloc[-1]) * 0.85
-    )
+    atr_ma20 = atr_ratio.rolling(20).mean()
+    in_vcp = bool(trend_up and ((atr_ratio < atr_ma20 * 0.90) & (vol < vol_avg20 * 0.90)).iloc[-3:].any())
 
     prev_high20 = float(high.iloc[-21:-1].max())
-    is_breakout = bool(trend_up and price > prev_high20 and vol_spike)
+    near_high20 = bool(price >= prev_high20 * 0.97)  # 20일 고점 -3% 이내 (돌파 직전)
+    is_breakout = bool(trend_up and (price > prev_high20) and (float(vol.iloc[-1]) > float(vol_avg20.iloc[-1]) * 1.25))
 
-    # 조건 중복 점수 계산 (강조 표시용)
+    # 태그 & 점수
     tags = []
-    if is_breakout: tags.append("돌파")
-    if in_squeeze:  tags.append("BB스퀴즈")
-    if in_vcp:      tags.append("VCP")
-    if is_hot_money: tags.append("수급폭발")
-    if above_200:   tags.append("200일선↑")
+    if is_breakout:   tags.append("돌파")
+    elif near_high20: tags.append("고점근접")
+    if in_squeeze:    tags.append("BB스퀴즈")
+    if in_vcp:        tags.append("VCP")
+    if is_hot_money:  tags.append("수급폭발")
+    elif is_warm_money: tags.append("수급유입")
+    if above_200:     tags.append("200일선↑")
 
     core_count = int(is_breakout) + int(in_squeeze) + int(in_vcp)
-    if core_count == 0 and not is_hot_money:
-        return None  # 조건 미달 제외
+    is_top_pick = (core_count >= 2 and above_200) or (is_breakout and is_hot_money and above_200)
+
+    # 풍성한 포착 기준: 핵심 조건 1개 이상 OR 고점근접+정배열 OR 수급유입
+    if core_count == 0 and not (near_high20 and trend_up) and not is_warm_money:
+        return None
 
     # 대표 시그널 분류
-    if core_count >= 2:
-        signal, sig_type, badge = f"핵심 {core_count}조건 일치", "BREAKOUT", "badge-green"
+    if is_top_pick:
+        signal, sig_type, badge = "★ TOP 추천", "TOPPICK", "badge-green"
     elif is_breakout:
         signal, sig_type, badge = "돌파 진입", "BREAKOUT", "badge-green"
     elif in_squeeze:
         signal, sig_type, badge = "BB 스퀴즈", "SQUEEZE", "badge-amber"
     elif in_vcp:
         signal, sig_type, badge = "VCP 형성", "VCP", "badge-slate"
+    elif near_high20 and trend_up:
+        signal, sig_type, badge = "돌파 직전", "BREAKOUT", "badge-slate"
     else:
         signal, sig_type, badge = "수급 유입", "TREND", "badge-amber"
 
@@ -272,6 +283,9 @@ def analyze_stock(ticker, exchange, name, theme):
     else:
         rec_mode = 5
         rec_reason = f"[{theme}] 변동성(ATR {cur_atr_pct}%) 낮음 → -5% 칼손절 적합"
+
+    # 정렬용 종합 점수
+    score = (10 if is_top_pick else 0) + (core_count * 3) + (2 if is_hot_money else 0) + (1 if is_warm_money else 0) + (1 if above_200 else 0)
 
     return {
         "symbol": f"{exchange}:{ticker}",
@@ -287,9 +301,11 @@ def analyze_stock(ticker, exchange, name, theme):
         "recMode": rec_mode,
         "recReason": rec_reason,
         "confluence": core_count,
+        "isTopPick": is_top_pick,
         "hotMoney": is_hot_money,
         "tags": tags,
         "dvolRatio": round(dvol_ratio, 2),
+        "score": score,
     }
 
 def main():
@@ -299,7 +315,6 @@ def main():
     fg_score, fg_prev = fetch_cnn_fear_greed()
     sectors, sector_summary, top2_leaders, breadth_pct = fetch_sectors()
 
-    # 중복 티커 제거하며 유니버스 병합 (트렌디 풀 + SPDR 1·2등 섹터 주도주)
     seen = set()
     universe = []
     for item in TRENDY_POOL + top2_leaders:
@@ -316,8 +331,8 @@ def main():
         except Exception as e:
             print(f"[Skip] {ticker}: {e}")
 
-    # 핵심 조건 일치 개수 -> 수급폭발 여부 -> 거래대금 비율 순으로 정렬
-    results.sort(key=lambda x: (x["confluence"], int(x["hotMoney"]), x["dvolRatio"]), reverse=True)
+    # 타이트한 추천(TOP 추천) -> 종합 점수 -> 거래대금 비율 순으로 최상단 정렬
+    results.sort(key=lambda x: (int(x["isTopPick"]), x["score"], x["dvolRatio"]), reverse=True)
 
     payload = {
         "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -336,7 +351,8 @@ def main():
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
-    print(f"완료! 포착 {len(results)}개 / 섹터 {len(sectors)}개 / 유니버스 {len(universe)}개 → data.json 저장됨")
+    top_cnt = sum(1 for r in results if r["isTopPick"])
+    print(f"완료! 전체 포착 {len(results)}개 (★ TOP 추천 {top_cnt}개) / 섹터 {len(sectors)}개 → data.json 저장됨")
 
 if __name__ == "__main__":
     main()
