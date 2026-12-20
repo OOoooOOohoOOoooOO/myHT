@@ -2,7 +2,6 @@ name: Daily US Market Scan
 
 on:
   schedule:
-    # UTC 21:30 = 한국시간(KST) 화~토 아침 06:30 (미장 마감 직후)
     - cron: '30 21 * * 1-5'
   workflow_dispatch:
 
