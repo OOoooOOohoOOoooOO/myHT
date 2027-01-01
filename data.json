@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31 21:58",
+  "updatedAt": "2027-01-01 21:57",
   "market": {
     "spy": {
       "price": 723.41,
@@ -54,7 +54,7 @@
         "수급유입",
         "200일선↑"
       ],
-      "dvolRatio": 1.38,
+      "dvolRatio": 1.39,
       "score": 18
     },
     {
@@ -128,7 +128,7 @@
         "VCP",
         "200일선↑"
       ],
-      "dvolRatio": 0.71,
+      "dvolRatio": 0.72,
       "score": 17
     },
     {
@@ -175,7 +175,7 @@
         "VCP",
         "200일선↑"
       ],
-      "dvolRatio": 1.03,
+      "dvolRatio": 1.09,
       "score": 4
     },
     {
@@ -199,7 +199,7 @@
         "VCP",
         "200일선↑"
       ],
-      "dvolRatio": 0.91,
+      "dvolRatio": 0.93,
       "score": 4
     },
     {
@@ -293,7 +293,7 @@
         "VCP",
         "200일선↑"
       ],
-      "dvolRatio": 0.79,
+      "dvolRatio": 0.8,
       "score": 4
     },
     {
@@ -306,9 +306,9 @@
       "signalType": "VCP",
       "badgeClass": "badge-slate",
       "elapsed": "최근 마감",
-      "atrPct": 1.98,
+      "atrPct": 1.99,
       "recMode": 5,
-      "recReason": "[대형주] 변동성(ATR 1.98%) 낮음 → -5% 칼손절 적합",
+      "recReason": "[대형주] 변동성(ATR 1.99%) 낮음 → -5% 칼손절 적합",
       "confluence": 1,
       "isTopPick": false,
       "hotMoney": false,
@@ -317,7 +317,7 @@
         "VCP",
         "200일선↑"
       ],
-      "dvolRatio": 0.72,
+      "dvolRatio": 0.73,
       "score": 4
     },
     {
@@ -340,7 +340,7 @@
         "VCP",
         "200일선↑"
       ],
-      "dvolRatio": 0.72,
+      "dvolRatio": 0.73,
       "score": 4
     },
     {
@@ -363,7 +363,7 @@
         "VCP",
         "200일선↑"
       ],
-      "dvolRatio": 0.47,
+      "dvolRatio": 0.48,
       "score": 4
     },
     {
@@ -385,7 +385,7 @@
       "tags": [
         "BB스퀴즈"
       ],
-      "dvolRatio": 1.02,
+      "dvolRatio": 1.03,
       "score": 3
     },
     {
@@ -429,7 +429,7 @@
       "tags": [
         "VCP"
       ],
-      "dvolRatio": 0.74,
+      "dvolRatio": 0.75,
       "score": 3
     },
     {
@@ -451,7 +451,7 @@
       "tags": [
         "BB스퀴즈"
       ],
-      "dvolRatio": 0.73,
+      "dvolRatio": 0.74,
       "score": 3
     },
     {
@@ -473,7 +473,7 @@
       "tags": [
         "BB스퀴즈"
       ],
-      "dvolRatio": 0.73,
+      "dvolRatio": 0.74,
       "score": 3
     },
     {
@@ -486,16 +486,16 @@
       "signalType": "SQUEEZE",
       "badgeClass": "badge-amber",
       "elapsed": "최근 마감",
-      "atrPct": 7.15,
+      "atrPct": 7.16,
       "recMode": 10,
-      "recReason": "[우주·항공] 변동성(ATR 7.15%) 큼 → 비중 50%(-10% 손절) 추천",
+      "recReason": "[우주·항공] 변동성(ATR 7.16%) 큼 → 비중 50%(-10% 손절) 추천",
       "confluence": 1,
       "isTopPick": false,
       "hotMoney": false,
       "tags": [
         "BB스퀴즈"
       ],
-      "dvolRatio": 0.72,
+      "dvolRatio": 0.73,
       "score": 3
     },
     {
@@ -671,9 +671,9 @@
         "badgeClass": "badge-red"
       },
       "usdkrw": {
-        "price": 1331.18,
-        "chgPct": 0.05,
-        "chgStr": "+0.05%",
+        "price": 1326.8,
+        "chgPct": -0.51,
+        "chgStr": "-0.51%",
         "above50": false,
         "above200": false,
         "maStatus": "200일선 아래",
@@ -1000,61 +1000,15 @@
         "symbol": "BINANCE:ADAUSDT",
         "ticker": "Cardano",
         "name": "Cardano (ADA) · 메이저알트",
-        "price": 0.1237,
-        "chg": "-2.25%",
+        "price": 0.1238,
+        "chg": "-0.76%",
         "signal": "BB 스퀴즈",
         "signalType": "SQUEEZE",
         "badgeClass": "badge-amber",
         "elapsed": "24H 실시간",
-        "atrPct": 4.85,
+        "atrPct": 4.89,
         "recMode": 10,
-        "recReason": "[메이저알트] 변동성(ATR 4.85%) 큼 → 비중 50%(-10% 손절) 추천",
-        "confluence": 1,
-        "isTopPick": false,
-        "hotMoney": true,
-        "tags": [
-          "BB스퀴즈",
-          "수급폭발"
-        ],
-        "dvolRatio": 1.85,
-        "score": 6
-      },
-      {
-        "symbol": "BINANCE:SUIUSDT",
-        "ticker": "Sui",
-        "name": "Sui (SUI) · 레이어1",
-        "price": 0.5533,
-        "chg": "-0.33%",
-        "signal": "BB 스퀴즈",
-        "signalType": "SQUEEZE",
-        "badgeClass": "badge-amber",
-        "elapsed": "24H 실시간",
-        "atrPct": 5.4,
-        "recMode": 10,
-        "recReason": "[레이어1] 변동성(ATR 5.4%) 큼 → 비중 50%(-10% 손절) 추천",
-        "confluence": 1,
-        "isTopPick": false,
-        "hotMoney": true,
-        "tags": [
-          "BB스퀴즈",
-          "수급폭발"
-        ],
-        "dvolRatio": 1.51,
-        "score": 6
-      },
-      {
-        "symbol": "BINANCE:SOLUSDT",
-        "ticker": "Solana",
-        "name": "Solana (SOL) · 메이저",
-        "price": 59.9,
-        "chg": "-0.77%",
-        "signal": "BB 스퀴즈",
-        "signalType": "SQUEEZE",
-        "badgeClass": "badge-amber",
-        "elapsed": "24H 실시간",
-        "atrPct": 4.58,
-        "recMode": 10,
-        "recReason": "[메이저] 변동성(ATR 4.58%) 큼 → 비중 50%(-10% 손절) 추천",
+        "recReason": "[메이저알트] 변동성(ATR 4.89%) 큼 → 비중 50%(-10% 손절) 추천",
         "confluence": 1,
         "isTopPick": false,
         "hotMoney": false,
@@ -1062,15 +1016,37 @@
           "BB스퀴즈",
           "수급유입"
         ],
-        "dvolRatio": 1.43,
+        "dvolRatio": 1.21,
         "score": 4
+      },
+      {
+        "symbol": "BINANCE:SUIUSDT",
+        "ticker": "Sui",
+        "name": "Sui (SUI) · 레이어1",
+        "price": 0.5435,
+        "chg": "-0.97%",
+        "signal": "BB 스퀴즈",
+        "signalType": "SQUEEZE",
+        "badgeClass": "badge-amber",
+        "elapsed": "24H 실시간",
+        "atrPct": 5.35,
+        "recMode": 10,
+        "recReason": "[레이어1] 변동성(ATR 5.35%) 큼 → 비중 50%(-10% 손절) 추천",
+        "confluence": 1,
+        "isTopPick": false,
+        "hotMoney": false,
+        "tags": [
+          "BB스퀴즈"
+        ],
+        "dvolRatio": 0.91,
+        "score": 3
       },
       {
         "symbol": "BINANCE:LINKUSDT",
         "ticker": "Chainlink",
         "name": "Chainlink (LINK) · 오라클",
-        "price": 7.43,
-        "chg": "-2.57%",
+        "price": 7.31,
+        "chg": "-1.27%",
         "signal": "BB 스퀴즈",
         "signalType": "SQUEEZE",
         "badgeClass": "badge-amber",
@@ -1084,117 +1060,133 @@
         "tags": [
           "BB스퀴즈"
         ],
-        "dvolRatio": 1.17,
+        "dvolRatio": 0.86,
         "score": 3
       },
       {
-        "symbol": "BINANCE:XRPUSDT",
-        "ticker": "XRP",
-        "name": "XRP (XRP) · 메이저",
-        "price": 0.741,
-        "chg": "-2.10%",
+        "symbol": "BINANCE:SOLUSDT",
+        "ticker": "Solana",
+        "name": "Solana (SOL) · 메이저",
+        "price": 59.19,
+        "chg": "-0.96%",
         "signal": "BB 스퀴즈",
         "signalType": "SQUEEZE",
         "badgeClass": "badge-amber",
         "elapsed": "24H 실시간",
-        "atrPct": 4.38,
+        "atrPct": 4.44,
         "recMode": 10,
-        "recReason": "[메이저] 변동성(ATR 4.38%) 큼 → 비중 50%(-10% 손절) 추천",
+        "recReason": "[메이저] 변동성(ATR 4.44%) 큼 → 비중 50%(-10% 손절) 추천",
         "confluence": 1,
         "isTopPick": false,
         "hotMoney": false,
         "tags": [
           "BB스퀴즈"
         ],
-        "dvolRatio": 1.15,
+        "dvolRatio": 0.67,
         "score": 3
       },
       {
         "symbol": "BINANCE:AVAXUSDT",
         "ticker": "Avalanche",
         "name": "Avalanche (AVAX) · 메이저알트",
-        "price": 5.53,
-        "chg": "-1.73%",
+        "price": 5.5,
+        "chg": "-0.08%",
         "signal": "BB 스퀴즈",
         "signalType": "SQUEEZE",
         "badgeClass": "badge-amber",
         "elapsed": "24H 실시간",
-        "atrPct": 4.43,
+        "atrPct": 4.41,
         "recMode": 10,
-        "recReason": "[메이저알트] 변동성(ATR 4.43%) 큼 → 비중 50%(-10% 손절) 추천",
+        "recReason": "[메이저알트] 변동성(ATR 4.41%) 큼 → 비중 50%(-10% 손절) 추천",
         "confluence": 1,
         "isTopPick": false,
         "hotMoney": false,
         "tags": [
           "BB스퀴즈"
         ],
-        "dvolRatio": 1.07,
+        "dvolRatio": 0.65,
         "score": 3
       },
       {
-        "symbol": "BINANCE:BTCUSDT",
-        "ticker": "Bitcoin",
-        "name": "Bitcoin (BTC) · 대장",
-        "price": 49376.74,
-        "chg": "-1.12%",
-        "signal": "수급 유입",
-        "signalType": "TREND",
+        "symbol": "BINANCE:XRPUSDT",
+        "ticker": "XRP",
+        "name": "XRP (XRP) · 메이저",
+        "price": 0.7364,
+        "chg": "-0.37%",
+        "signal": "BB 스퀴즈",
+        "signalType": "SQUEEZE",
         "badgeClass": "badge-amber",
         "elapsed": "24H 실시간",
-        "atrPct": 4.36,
+        "atrPct": 4.3,
         "recMode": 10,
-        "recReason": "[대장] 변동성(ATR 4.36%) 큼 → 비중 50%(-10% 손절) 추천",
-        "confluence": 0,
+        "recReason": "[메이저] 변동성(ATR 4.3%) 큼 → 비중 50%(-10% 손절) 추천",
+        "confluence": 1,
         "isTopPick": false,
         "hotMoney": false,
         "tags": [
-          "고점근접",
-          "수급유입"
+          "BB스퀴즈"
         ],
-        "dvolRatio": 1.37,
-        "score": 1
+        "dvolRatio": 0.6,
+        "score": 3
       },
       {
         "symbol": "BINANCE:ETHUSDT",
         "ticker": "Ethereum",
         "name": "Ethereum (ETH) · 메이저",
-        "price": 1594.48,
-        "chg": "-0.00%",
-        "signal": "수급 유입",
+        "price": 1565.61,
+        "chg": "-2.00%",
+        "signal": "관심 유지",
         "signalType": "TREND",
-        "badgeClass": "badge-amber",
+        "badgeClass": "badge-slate",
         "elapsed": "24H 실시간",
-        "atrPct": 4.68,
+        "atrPct": 4.51,
         "recMode": 10,
-        "recReason": "[메이저] 변동성(ATR 4.68%) 큼 → 비중 50%(-10% 손절) 추천",
+        "recReason": "[메이저] 변동성(ATR 4.51%) 큼 → 비중 50%(-10% 손절) 추천",
         "confluence": 0,
         "isTopPick": false,
         "hotMoney": false,
-        "tags": [
-          "고점근접",
-          "수급유입"
-        ],
-        "dvolRatio": 1.22,
-        "score": 1
+        "tags": [],
+        "dvolRatio": 0.69,
+        "score": 0
+      },
+      {
+        "symbol": "BINANCE:BTCUSDT",
+        "ticker": "Bitcoin",
+        "name": "Bitcoin (BTC) · 대장",
+        "price": 47654.32,
+        "chg": "-3.38%",
+        "signal": "관심 유지",
+        "signalType": "TREND",
+        "badgeClass": "badge-slate",
+        "elapsed": "24H 실시간",
+        "atrPct": 4.51,
+        "recMode": 10,
+        "recReason": "[대장] 변동성(ATR 4.51%) 큼 → 비중 50%(-10% 손절) 추천",
+        "confluence": 0,
+        "isTopPick": false,
+        "hotMoney": false,
+        "tags": [],
+        "dvolRatio": 0.68,
+        "score": 0
       },
       {
         "symbol": "BINANCE:DOGEUSDT",
         "ticker": "Dogecoin",
         "name": "Dogecoin (DOGE) · 밈·메이저",
-        "price": 0.0461,
-        "chg": "-2.04%",
+        "price": 0.0443,
+        "chg": "-4.01%",
         "signal": "관심 유지",
         "signalType": "TREND",
         "badgeClass": "badge-slate",
         "elapsed": "24H 실시간",
-        "atrPct": 5.17,
+        "atrPct": 5.32,
         "recMode": 10,
-        "recReason": "[밈·메이저] 변동성(ATR 5.17%) 큼 → 비중 50%(-10% 손절) 추천",
+        "recReason": "[밈·메이저] 변동성(ATR 5.32%) 큼 → 비중 50%(-10% 손절) 추천",
         "confluence": 0,
         "isTopPick": false,
         "hotMoney": false,
         "tags": [],
-        "dvolRatio": 0.94,
+        "dvolRatio": 0.65,
         "score": 0
       }
     ]
